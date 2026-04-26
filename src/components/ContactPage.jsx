@@ -77,7 +77,7 @@ export default function ContactPage() {
             {[
               {
                 title: 'Editorial Team',
-                items: ['📧 editorial@educationtoday365.com', '📱 Mon–Fri, 9AM–6PM IST'],
+                items: ['📧 editorial@Education4GenZ.com', '📱 Mon–Fri, 9AM–6PM IST'],
               },
               {
                 title: 'Submit a Story',
@@ -85,7 +85,7 @@ export default function ContactPage() {
               },
               {
                 title: 'Advertising',
-                items: ['📧 ads@educationtoday365.com', 'Reach 50,000+ education professionals, students, and parents daily.'],
+                items: ['📧 ads@Education4GenZ.com', 'Reach 50,000+ education professionals, students, and parents daily.'],
               },
             ].map((card) => (
               <div key={card.title} className="bg-white rounded-lg p-5 shadow-sm">

@@ -25,7 +25,7 @@ export default function Sidebar({ popularPosts, onPostClick, onCategoryChange })
       <div className="bg-white rounded-lg overflow-hidden shadow-sm">
         <WidgetHeader title="About Us" />
         <div className="p-4">
-          <div className="text-[15px] font-bold text-blue-700 mb-2">📚 Education Today 365</div>
+          <div className="text-[15px] font-bold text-blue-700 mb-2">📚 Education4GenZ</div>
           <p className="text-[13.5px] text-gray-500 leading-relaxed">
             Your trusted daily source for education news, career insights, policy analysis, and global education updates.
           </p>

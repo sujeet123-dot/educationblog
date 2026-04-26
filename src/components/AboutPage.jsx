@@ -2,7 +2,7 @@ export default function AboutPage() {
   return (
     <div className="flex-1 pb-12">
       <div className="bg-gradient-to-br from-blue-700 to-blue-900 text-white text-center py-16 px-4">
-        <h1 className="text-[clamp(26px,5vw,42px)] font-extrabold mb-3">About Education Today 365</h1>
+        <h1 className="text-[clamp(26px,5vw,42px)] font-extrabold mb-3">About Education4GenZ</h1>
         <p className="text-lg opacity-90">Your trusted daily resource for education news and insights</p>
       </div>
 
@@ -12,7 +12,7 @@ export default function AboutPage() {
           <div>
             <h2 className="text-xl font-bold text-blue-700 mt-7 mb-3">Our Mission</h2>
             <p className="text-[15.5px] text-gray-500 leading-[1.8] mb-4">
-              Education Today 365 is dedicated to keeping educators, students, parents, and policymakers
+              Education4GenZ is dedicated to keeping educators, students, parents, and policymakers
               informed about the rapidly evolving education landscape in India and around the world.
               We believe that access to quality information is the first step toward building better educational systems.
             </p>

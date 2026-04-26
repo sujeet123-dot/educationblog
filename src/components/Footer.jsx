@@ -9,7 +9,7 @@ export default function Footer({ onNavigate, onCategoryChange }) {
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-[2fr_1fr_1fr_1fr] gap-8 mb-10">
           {/* Brand */}
           <div>
-            <div className="text-white text-lg font-extrabold mb-3">📚 Education Today 365</div>
+            <div className="text-white text-lg font-extrabold mb-3">📚 Education4GenZ</div>
             <p className="text-[13.5px] leading-[1.7] max-w-[240px] mb-4">
               Your trusted daily source for education news, career guidance, policy analysis, and global education insights.
             </p>
@@ -64,7 +64,7 @@ export default function Footer({ onNavigate, onCategoryChange }) {
 
       <div className="bg-black/30 py-3.5">
         <div className="max-w-7xl mx-auto px-4 flex justify-between items-center flex-wrap gap-1.5 text-[12.5px] text-gray-600">
-          <p>© {year} Education Today 365. All rights reserved.</p>
+          <p>© {year} Education4GenZ. All rights reserved.</p>
           <p>Live news sourced from The Guardian API · Local content updated manually</p>
         </div>
       </div>
