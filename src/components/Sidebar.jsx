@@ -1,3 +1,5 @@
+import { useState } from 'react';
+import { subscribeNewsletter } from '../services/api';
 import PostCard from './PostCard';
 
 const CATEGORIES_SIDEBAR = [
@@ -14,6 +16,63 @@ function WidgetHeader({ title }) {
   return (
     <div className="bg-blue-700 px-4 py-3">
       <h2 className="text-white text-[13px] font-bold tracking-wide uppercase m-0">{title}</h2>
+    </div>
+  );
+}
+
+function NewsletterWidget() {
+  const [email, setEmail] = useState('');
+  const [status, setStatus] = useState('idle');
+  const [message, setMessage] = useState('');
+
+  async function handleSubmit(e) {
+    e.preventDefault();
+    setStatus('loading');
+    try {
+      const data = await subscribeNewsletter(email);
+      setStatus('success');
+      setMessage(data.message);
+      setEmail('');
+    } catch (err) {
+      setStatus('error');
+      setMessage(err.message);
+    }
+  }
+
+  return (
+    <div className="bg-white rounded-lg overflow-hidden shadow-sm">
+      <WidgetHeader title="Daily Newsletter" />
+      <div className="p-4">
+        <p className="text-[13.5px] text-gray-500 mb-3">
+          Get the latest education news delivered to your inbox every morning.
+        </p>
+        {status === 'success' ? (
+          <div className="bg-green-50 border border-green-200 text-green-700 text-sm rounded-md px-3 py-2.5 font-medium">
+            {message}
+          </div>
+        ) : (
+          <form className="flex flex-col gap-2" onSubmit={handleSubmit}>
+            <input
+              type="email"
+              placeholder="Your email address"
+              required
+              value={email}
+              onChange={e => setEmail(e.target.value)}
+              className="border border-gray-200 rounded-md px-3 py-2.5 text-sm outline-none focus:border-blue-700 transition-colors"
+            />
+            {status === 'error' && (
+              <p className="text-red-600 text-xs">{message}</p>
+            )}
+            <button
+              type="submit"
+              disabled={status === 'loading'}
+              className="bg-blue-700 hover:bg-blue-900 disabled:opacity-60 text-white rounded-md py-2.5 text-sm font-semibold transition-colors cursor-pointer border-none"
+            >
+              {status === 'loading' ? 'Subscribing…' : 'Subscribe'}
+            </button>
+          </form>
+        )}
+      </div>
     </div>
   );
 }
@@ -71,32 +130,7 @@ export default function Sidebar({ popularPosts, onPostClick, onCategoryChange })
         </div>
       )}
 
-      {/* Newsletter */}
-      <div className="bg-white rounded-lg overflow-hidden shadow-sm">
-        <WidgetHeader title="Daily Newsletter" />
-        <div className="p-4">
-          <p className="text-[13.5px] text-gray-500 mb-3">
-            Get the latest education news delivered to your inbox every morning.
-          </p>
-          <form
-            className="flex flex-col gap-2"
-            onSubmit={(e) => { e.preventDefault(); alert('Thank you for subscribing!'); e.target.reset(); }}
-          >
-            <input
-              type="email"
-              placeholder="Your email address"
-              required
-              className="border border-gray-200 rounded-md px-3 py-2.5 text-sm outline-none focus:border-blue-700 transition-colors"
-            />
-            <button
-              type="submit"
-              className="bg-blue-700 hover:bg-blue-900 text-white rounded-md py-2.5 text-sm font-semibold transition-colors cursor-pointer border-none"
-            >
-              Subscribe
-            </button>
-          </form>
-        </div>
-      </div>
+      <NewsletterWidget />
 
       {/* Tags */}
       <div className="bg-white rounded-lg overflow-hidden shadow-sm">

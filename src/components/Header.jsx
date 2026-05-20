@@ -14,7 +14,7 @@ const SocialIcon = ({ href, label, children }) => (
   </a>
 );
 
-export default function Header({ activeCategory, onCategoryChange, onNavigate, currentPage }) {
+export default function Header({ activeCategory, onCategoryChange, onHomeClick }) {
   const [menuOpen, setMenuOpen] = useState(false);
 
   const today = new Date().toLocaleDateString('en-IN', {
@@ -24,7 +24,7 @@ export default function Header({ activeCategory, onCategoryChange, onNavigate, c
   function closeMenu() { setMenuOpen(false); }
 
   return (
-    <header className="bg-white shadow-md sticky top-0 z-50">
+    <header className="bg-white shadow-md sticky top-0 z-40">
       {/* Topbar */}
       <div className="bg-blue-900 text-white text-xs py-1.5">
         <div className="max-w-7xl mx-auto px-4 flex justify-between items-center">
@@ -51,7 +51,7 @@ export default function Header({ activeCategory, onCategoryChange, onNavigate, c
         <div className="max-w-7xl mx-auto px-4 flex items-center justify-between gap-4">
           <button
             className="flex items-center gap-3 cursor-pointer bg-transparent border-none p-0"
-            onClick={() => onNavigate('home')}
+            onClick={onHomeClick}
           >
             <span className="text-4xl leading-none">📚</span>
             <div className="flex flex-col leading-tight">
@@ -77,17 +77,15 @@ export default function Header({ activeCategory, onCategoryChange, onNavigate, c
         <div className="max-w-7xl mx-auto px-4">
           <ul className={`flex-col md:flex-row md:flex gap-0 overflow-hidden transition-all duration-300 ${menuOpen ? 'flex' : 'hidden md:flex'}`}>
             {CATEGORIES.map((cat) => {
-              const isActive = cat.id === 'all'
-                ? currentPage === 'home' && activeCategory === 'all'
-                : activeCategory === cat.id && currentPage === 'home';
+              const isActive = cat.id === activeCategory;
               return (
                 <li key={cat.id}>
                   <button
                     className={`block w-full md:w-auto text-left md:text-center px-4 py-3 text-sm font-medium transition-colors cursor-pointer border-none
                       ${isActive ? 'bg-white/20 text-white' : 'text-white/85 hover:text-white hover:bg-white/10'}`}
                     onClick={() => {
-                      if (cat.id === 'all') onNavigate('home');
-                      else { onCategoryChange(cat.id); onNavigate('home'); }
+                      if (cat.id === 'all') onHomeClick();
+                      else onCategoryChange(cat.id);
                       closeMenu();
                     }}
                   >
@@ -96,20 +94,6 @@ export default function Header({ activeCategory, onCategoryChange, onNavigate, c
                 </li>
               );
             })}
-            <li>
-              <button
-                className={`block w-full md:w-auto text-left md:text-center px-4 py-3 text-sm font-medium transition-colors cursor-pointer border-none
-                  ${currentPage === 'about' ? 'bg-white/20 text-white' : 'text-white/85 hover:text-white hover:bg-white/10'}`}
-                onClick={() => { onNavigate('about'); closeMenu(); }}
-              >About</button>
-            </li>
-            <li>
-              <button
-                className={`block w-full md:w-auto text-left md:text-center px-4 py-3 text-sm font-medium transition-colors cursor-pointer border-none
-                  ${currentPage === 'contact' ? 'bg-white/20 text-white' : 'text-white/85 hover:text-white hover:bg-white/10'}`}
-                onClick={() => { onNavigate('contact'); closeMenu(); }}
-              >Contact</button>
-            </li>
           </ul>
         </div>
       </nav>

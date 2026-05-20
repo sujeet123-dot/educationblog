@@ -1,5 +1,5 @@
-import { useState } from 'react'
-import { manualPosts } from './data/posts'
+import { useState, useEffect } from 'react'
+import { fetchPosts } from './services/api'
 import Header from './components/Header'
 import BreakingTicker from './components/BreakingTicker'
 import CategoryFilter from './components/CategoryFilter'
@@ -7,8 +7,6 @@ import PostCard, { FeaturedCard } from './components/PostCard'
 import Sidebar from './components/Sidebar'
 import ArticleView from './components/ArticleView'
 import Footer from './components/Footer'
-import AboutPage from './components/AboutPage'
-import ContactPage from './components/ContactPage'
 
 const POSTS_PER_PAGE = 6
 
@@ -20,38 +18,49 @@ const CAT_MAP = {
 }
 
 export default function App() {
-  const [currentPage, setCurrentPage] = useState('home')
+  const [posts, setPosts] = useState([])
+  const [loading, setLoading] = useState(true)
+  const [error, setError] = useState(null)
   const [activeCategory, setActiveCategory] = useState('all')
   const [selectedPost, setSelectedPost] = useState(null)
   const [visibleCount, setVisibleCount] = useState(POSTS_PER_PAGE)
 
-  const featuredPost = manualPosts.find(p => p.featured)
+  useEffect(() => {
+    fetchPosts()
+      .then(data => { setPosts(data); setLoading(false); })
+      .catch(err => { setError(err.message); setLoading(false); })
+  }, [])
+
+  useEffect(() => {
+    document.body.style.overflow = selectedPost ? 'hidden' : ''
+    return () => { document.body.style.overflow = '' }
+  }, [selectedPost])
+
+  const featuredPost = posts.find(p => p.featured)
 
   const filteredPosts = activeCategory === 'all'
-    ? manualPosts.filter(p => !p.featured)
-    : manualPosts.filter(p => p.category === CAT_MAP[activeCategory])
+    ? posts.filter(p => !p.featured)
+    : posts.filter(p => p.category === CAT_MAP[activeCategory])
 
   function handlePostClick(post) {
     setSelectedPost(post)
-    setCurrentPage('article')
-    window.scrollTo(0, 0)
-  }
-
-  function handleNavigate(page) {
-    setCurrentPage(page)
-    setSelectedPost(null)
     window.scrollTo(0, 0)
   }
 
   function handleCategoryChange(cat) {
     setActiveCategory(cat)
-    setCurrentPage('home')
+    setVisibleCount(POSTS_PER_PAGE)
+    window.scrollTo(0, 0)
+  }
+
+  function handleHomeClick() {
+    setActiveCategory('all')
     setVisibleCount(POSTS_PER_PAGE)
     window.scrollTo(0, 0)
   }
 
   const relatedPosts = selectedPost
-    ? manualPosts.filter(p => p.id !== selectedPost.id && p.category === selectedPost.category)
+    ? posts.filter(p => p.id !== selectedPost.id && p.category === selectedPost.category)
     : []
 
   return (
@@ -59,15 +68,31 @@ export default function App() {
       <Header
         activeCategory={activeCategory}
         onCategoryChange={handleCategoryChange}
-        onNavigate={handleNavigate}
-        currentPage={currentPage}
+        onHomeClick={handleHomeClick}
       />
       <BreakingTicker />
 
-      {currentPage === 'home' && (
-        <main className="flex-1">
-          <CategoryFilter active={activeCategory} onChange={handleCategoryChange} />
-          <div className="max-w-7xl mx-auto px-4 py-8">
+      <main className="flex-1">
+        <CategoryFilter active={activeCategory} onChange={handleCategoryChange} />
+        <div className="max-w-7xl mx-auto px-4 py-8">
+
+          {loading && (
+            <div className="text-center py-24">
+              <div className="inline-block w-10 h-10 border-4 border-blue-700 border-t-transparent rounded-full animate-spin mb-4" />
+              <p className="text-gray-500 text-sm">Loading articles…</p>
+            </div>
+          )}
+
+          {error && (
+            <div className="text-center py-24">
+              <p className="text-5xl mb-4">⚠️</p>
+              <p className="text-red-600 font-bold text-lg mb-1">Could not load articles</p>
+              <p className="text-gray-400 text-sm mb-2">{error}</p>
+              <p className="text-gray-400 text-xs">Make sure the backend server is running: <code className="bg-gray-100 px-1 rounded">cd server && npm start</code></p>
+            </div>
+          )}
+
+          {!loading && !error && (
             <div className="grid grid-cols-1 lg:grid-cols-[1fr_320px] xl:grid-cols-[1fr_340px] gap-8">
               <section>
                 {featuredPost && activeCategory === 'all' && (
@@ -101,29 +126,29 @@ export default function App() {
                   </div>
                 )}
               </section>
+
               <Sidebar
-                popularPosts={manualPosts.slice(0, 4)}
+                popularPosts={posts.slice(0, 4)}
                 onPostClick={handlePostClick}
                 onCategoryChange={handleCategoryChange}
               />
             </div>
-          </div>
-        </main>
+          )}
+        </div>
+      </main>
+
+      {selectedPost && (
+        <div className="fixed inset-0 z-50 bg-white overflow-y-auto">
+          <ArticleView
+            post={selectedPost}
+            onBack={() => setSelectedPost(null)}
+            relatedPosts={relatedPosts}
+            onRelatedClick={handlePostClick}
+          />
+        </div>
       )}
 
-      {currentPage === 'article' && selectedPost && (
-        <ArticleView
-          post={selectedPost}
-          onBack={() => handleNavigate('home')}
-          relatedPosts={relatedPosts}
-          onRelatedClick={handlePostClick}
-        />
-      )}
-
-      {currentPage === 'about' && <AboutPage />}
-      {currentPage === 'contact' && <ContactPage />}
-
-      <Footer onNavigate={handleNavigate} onCategoryChange={handleCategoryChange} />
+      <Footer onCategoryChange={handleCategoryChange} />
     </div>
   )
 }
